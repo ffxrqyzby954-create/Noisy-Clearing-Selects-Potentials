@@ -1,0 +1,271 @@
+\documentclass[10pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\ifdefined\pdfglyphtounicode
+\IfFileExists{glyphtounicode-cmr.tex}{\input{glyphtounicode-cmr.tex}}{}
+\pdfgentounicode=1
+\fi
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,array,enumitem,longtable,calc}
+\usepackage{xspace}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=5pt}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\ri}{\operatorname{ri}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\co}{\preceq_{\mathrm{cx}}}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\SSM}{\mathcal S}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\res}{\mathbin{\upharpoonright}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\NWZ}{Nutz, Wang and Zhang\xspace}
+\newcommand{\sectiontitle}[1]{\section{#1}}
+\newcommand{\AW}{\mathcal{AW}_1}
+\newcommand{\X}{\{0,1\}^n}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\hypersetup{pdfauthor={Zhouding Liu},pdftitle={Noisy Clearing Selects Potentials}}
+\title{Noisy Clearing Selects Potentials}
+\author{Zhouding Liu}
+\date{December 22, 2026. Preliminary Research Draft --- Version 1.0}
+\subjclass[2020]{Primary 91G45, 60J20. Secondary 91A15, 90C35}
+\keywords{Financial networks, clearing selection, bankruptcy costs, stochastic stability, potential game, graph cut}
+\begin{document}
+\begin{abstract}
+We give an equilibrium-selection rule for all-or-nothing clearing with bankruptcy losses. A bank is selected at random and quotes full payment with a logistic probability determined only by its current asset margin. The chain is reversible exactly when the liability network is weighted-reciprocal. Its invariant law is Gibbs, and the zero-noise limit selects the maximizers of an explicit clearing potential. These maximizers are clearing states and can be computed by one minimum cut. They need not include the greatest clearing vector. In a two-bank network the selection changes sharply from joint default to full payment when the outside-asset shortfall crosses half the reciprocal claim, although both clearing states continue to exist. We also give the resistance-tree formula for directed networks and show when the Gibbs representation is impossible.
+\end{abstract}
+\maketitle
+
+\section{All-or-nothing clearing}
+
+Let $N=\{1,\ldots,n\}$. Bank $i$ owes total nominal liabilities $\bar p_i>0$ and has outside assets $e_i\ge0$. If bank $j$ pays in full, bank $i$ receives $a_{ij}\ge0$. A defaulting bank pays zero. Write
+\begin{equation}\label{margin}
+ h_i=e_i-\bar p_i,\qquad m_i(x)=h_i+\sum_{j\ne i}a_{ij}x_j,
+\end{equation}
+where $x_i=1$ means that bank $i$ pays in full. A clearing state is a vector $x\in\X$ satisfying
+\begin{equation}\label{clearing}
+ x_i=\ind_{\{m_i(x)>0\}},\qquad i\in N.
+\end{equation}
+We assume nondegeneracy, $m_i(x)\ne0$ for all $i,x$. This removes an immaterial convention at equality.
+
+This is the extreme zero-recovery case of clearing with bankruptcy losses. Default costs can create multiple clearing vectors, including a greatest one \cite{RV}. Jackson and Pernoud \cite{JP} relate multiplicity to dependency cycles. The question addressed here is dynamic. If payment quotes are revised locally and occasionally make mistakes, which clearing vector persists?
+
+Fix positive revision weights $r_i$. For noise level $\eps>0$, at every step choose a bank uniformly and replace its quote by one with probability
+\begin{equation}\label{logit}
+ q_i^\eps(x)=\frac{1}{1+\exp\{-r_i m_i(x)/\eps\}}.
+\end{equation}
+The other quotes do not change. This defines an irreducible aperiodic Markov chain on $\X$. Its unique stationary law is denoted by $\pi_\eps$. The rule uses only the bank's current balance sheet. The parameter $r_i$ measures the precision of its revision.
+
+\begin{definition}
+The liability network is \emph{weighted-reciprocal} if positive $r_i$ can be chosen so that
+\begin{equation}\label{balance}
+ r_i a_{ij}=r_j a_{ji}=:b_{ij}\quad\text{for every }i\ne j.
+\end{equation}
+For such weights define
+\begin{equation}\label{potential}
+ \Phi(x)=\sum_i r_i h_i x_i+\sum_{i<j}b_{ij}x_ix_j.
+\end{equation}
+\end{definition}
+
+The balance condition allows heterogeneous nominal claims. It requires every active link to have a reverse link. On each connected component it is equivalent to the cycle identities
+\begin{equation}\label{cycle}
+ \prod_{\ell=0}^{k-1}a_{i_\ell i_{\ell+1}}
+ =\prod_{\ell=0}^{k-1}a_{i_{\ell+1}i_\ell},
+ \qquad i_k=i_0,
+\end{equation}
+for all cycles in the bidirected support graph.
+
+\section{Exact selection and computation}
+
+\begin{theorem}\label{gibbs}
+Suppose \eqref{balance} holds. Then
+\begin{equation}\label{gibbslaw}
+ \pi_\eps(x)=\frac{\exp\{\Phi(x)/\eps\}}
+ {\sum_{z\in\X}\exp\{\Phi(z)/\eps\}}.
+\end{equation}
+Consequently,
+\begin{equation}\label{limit}
+ \pi_\eps\Longrightarrow
+ \operatorname{Unif}(\argmax_{x\in\X}\Phi(x))
+ \quad\text{as }\eps\downarrow0.
+\end{equation}
+Every maximizer of $\Phi$ is a clearing state. The extremal maximizers and one maximizer can be found by a single minimum $s$--$t$ cut.
+\end{theorem}
+
+\begin{proof}
+Let $x^{i}$ be obtained by flipping coordinate $i$. The potential difference for changing zero to one is
+\[
+ \Phi(1,x_{-i})-\Phi(0,x_{-i})=r_i m_i(x).
+\]
+The ratio of the two transition probabilities between these neighboring states is therefore $\exp\{(\Phi(x^i)-\Phi(x))/\eps\}$. Detailed balance proves \eqref{gibbslaw}, and the finite-state Laplace principle gives \eqref{limit}.
+
+At a maximizer, changing a zero to one cannot increase the potential, so its margin is negative. Changing a one to zero cannot increase it, so its margin is positive. Nondegeneracy makes both inequalities strict, proving \eqref{clearing}.
+
+Put
+\[
+ c_i=r_i h_i+\frac12\sum_{j\ne i}b_{ij}.
+\]
+The identity $x_ix_j=(x_i+x_j-|x_i-x_j|)/2$ gives
+\begin{equation}\label{cutenergy}
+ \Phi(x)=\sum_i c_i x_i-\frac12\sum_{i<j}b_{ij}|x_i-x_j|.
+\end{equation}
+Build a cut network with an undirected edge of capacity $b_{ij}/2$ between $i,j$. If $c_i\ge0$, add a source edge of capacity $c_i$. If $c_i<0$, add a sink edge of capacity $-c_i$. Put $x_i=1$ on the source side. The cut capacity equals a constant minus \eqref{cutenergy}. Standard residual-graph descriptions of minimum cuts give the least and greatest maximizers as well.
+\end{proof}
+
+\begin{corollary}\label{lattice}
+The selected clearing states form a nonempty sublattice of $\X$. If the maximum of $\Phi$ is strict, the noisy-clearing chain selects a single clearing vector. Its computation is polynomial in the encoded network size.
+\end{corollary}
+
+\begin{proof}
+The function $\Phi$ is supermodular because $b_{ij}\ge0$. Thus $\Phi(x\wedge y)+\Phi(x\vee y)\ge\Phi(x)+\Phi(y)$, and maximizers are closed under coordinatewise meet and join. The remaining claims follow from Theorem~\ref{gibbs} and max-flow/min-cut algorithms.
+\end{proof}
+
+\begin{corollary}\label{greatest}
+Let $x^+$ be the greatest clearing state. It is selected in the zero-noise limit if and only if $\Phi(x^+)=\max_x\Phi(x)$. In particular, existence of a greatest clearing vector does not imply its stochastic stability.
+\end{corollary}
+
+\begin{example}[Two reciprocal banks]\label{two}
+Let $a_{12}=a_{21}=a>0$ and $h_1=h_2=-c$, where $0<c<a$. Both $(0,0)$ and $(1,1)$ are clearing states, and $(1,1)$ is greatest. Their potentials are
+\[
+ \Phi(0,0)=0,\qquad \Phi(1,1)=a-2c.
+\]
+Hence full payment is uniquely selected when $c<a/2$, both states receive limiting mass $1/2$ when $c=a/2$, and joint default is uniquely selected when $a/2<c<a$. The greatest clearing vector survives throughout the whole interval $0<c<a$.
+\end{example}
+
+The threshold $a/2$ is a basin-free risk-dominance boundary. At finite noise the probability ratio of full payment to joint default is exactly $\exp\{(a-2c)/\eps\}$. This ratio does not count deterministic paths leading to either equilibrium.
+
+\section{When a Gibbs potential exists}
+
+The next result shows that weighted reciprocity is intrinsic to the local logistic rule.
+
+\begin{theorem}\label{onlyif}
+Assume $a_{ij}>0$ if and only if $a_{ji}>0$. The following are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is a function $\Psi:\X\to\R$ for which the local conditional odds in \eqref{logit} equal
+\[
+ \frac{q_i^\eps(x)}{1-q_i^\eps(x)}
+ =\exp\{[\Psi(1,x_{-i})-\Psi(0,x_{-i})]/\eps\}
+\]
+for all $i,x$ and all $\eps>0$.
+\item The chain is reversible for one, and hence every, $\eps>0$.
+\item The balance identities \eqref{balance} hold.
+\item The cycle identities \eqref{cycle} hold on every connected component.
+\end{enumerate}
+When these conditions hold, $\Psi$ differs from \eqref{potential} by a constant.
+\end{theorem}
+
+\begin{proof}
+Condition (i) gives reversibility by the neighboring-state detailed balance equations. Conversely, reversibility around the four-state face obtained by varying coordinates $i,j$ gives Kolmogorov's cycle equality. Taking logarithms of the logistic odds yields
+\[
+ r_i a_{ij}=r_j a_{ji}.
+\]
+Thus (ii) implies (iii). Under (iii), Theorem~\ref{gibbs} proves (i) with $\Psi=\Phi$. The difference of two such potentials has zero difference on every edge of the hypercube, so it is constant.
+
+It remains to compare (iii) and (iv). Their necessity follows by multiplying $r_i a_{ij}=r_j a_{ji}$ around a cycle. For sufficiency, fix a root in each component, set its weight to one, and define the weight at a vertex by multiplying the successive ratios $a_{ij}/a_{ji}$ along any path from the root. The cycle identities make this independent of the path and give \eqref{balance}.
+\end{proof}
+
+Weighted reciprocity is testable without enumerating clearing states. A spanning forest determines the candidate weights, and every remaining edge checks one cycle identity.
+
+\section{Directed networks and resistance trees}
+
+For a network that fails \eqref{balance}, the chain still gives an unambiguous selection rule. It need not admit a scalar clearing potential. We record its exact small-noise representation.
+
+For neighboring states put
+\begin{equation}\label{resistance}
+ R(x,x^i)=
+ \begin{cases}
+ r_i[-m_i(x)]^+,&x_i=0,\\
+ r_i[m_i(x)]^+,&x_i=1.
+ \end{cases}
+\end{equation}
+For $z\in\X$, let $\mathfrak T_z$ be the directed spanning trees on the hypercube whose edges point toward $z$, and define
+\begin{equation}\label{treecost}
+ \Gamma(z)=\min_{T\in\mathfrak T_z}\sum_{(x,y)\in T}R(x,y).
+\end{equation}
+
+\begin{theorem}\label{tree}
+For arbitrary directed liabilities,
+\begin{equation}\label{ldp}
+ \lim_{\eps\downarrow0}\eps\log\pi_\eps(z)
+ =-\Gamma(z)+\min_y\Gamma(y).
+\end{equation}
+Thus the stochastically stable states are exactly the minimizers of $\Gamma$. Under weighted reciprocity,
+\begin{equation}\label{collapse}
+ \Gamma(z)-\min_y\Gamma(y)=\max_y\Phi(y)-\Phi(z),
+\end{equation}
+so the tree criterion collapses to Theorem~\ref{gibbs}.
+\end{theorem}
+
+\begin{proof}
+For a neighboring flip, the logistic formula gives
+\[
+ -\lim_{\eps\downarrow0}\eps\log P_\eps(x,x^i)=R(x,x^i).
+\]
+The factor $1/n$ for selecting a bank has zero logarithmic cost. The Markov-chain tree theorem writes the stationary mass at $z$ as a normalized sum over $\mathfrak T_z$ of products of transition probabilities. Taking $\eps\log$ and applying the finite-sum Laplace principle gives \eqref{ldp}. Under \eqref{balance}, the exact Gibbs law already gives the left side as $\Phi(z)-\max_y\Phi(y)$. Comparison proves \eqref{collapse}.
+\end{proof}
+
+The minimizers of $\Gamma$ can include a recurrent class of noiseless revisions rather than a static clearing vector. In weighted-reciprocal networks, the potential strictly increases along every nontrivial best-response update. Hence such cycles are impossible and all selected states are clearing vectors.
+
+\section{Policy comparisons}
+
+The potential separates three different objectives. The total nominal payment is $\sum_i\bar p_i x_i$. The greatest clearing vector maximizes payments coordinatewise. Noisy local revisions maximize \eqref{potential} in the zero-noise limit. A regulator may instead maximize equity, external creditor recovery, or a weighted default count. These rankings need not agree.
+
+The two-bank example isolates the difference. When $a/2<c<a$, each bank can pay in full if the other pays, and the greatest clearing vector is full payment. A single bank switching from joint default cannot remain solvent. The logit mechanism therefore selects joint default. A symmetric intervention just above $c-a/2$ per bank reverses the selection threshold, whereas making full payment merely feasible required no intervention at all.
+
+\begin{proposition}\label{intervention}
+Suppose an intervention changes the outside margins from $h_i$ to $h_i+u_i$, with $u_i\ge0$. The least total weighted intervention that makes a target clearing state $z$ weakly selected is the value of the linear program
+\begin{align*}
+ \text{minimize }&\sum_i r_i u_i\\
+ \text{subject to }&u_i\ge0,\\
+ &\sum_i r_i u_i(z_i-x_i)\ge \Phi(x)-\Phi(z)
+ \quad\text{for all }x\in\X.
+\end{align*}
+For fixed $u$, separation of the exponentially many constraints is one minimum cut.
+\end{proposition}
+
+\begin{proof}
+The new potential is $\Phi_u(x)=\Phi(x)+\sum_i r_i u_ix_i$. The displayed constraints are precisely $\Phi_u(z)\ge\Phi_u(x)$ for all $x$. Theorem~\ref{gibbs} proves the first claim. For fixed $u$, maximizing the right-hand violation is maximizing a potential of the form \eqref{potential}, which Theorem~\ref{gibbs} reduces to a minimum cut.
+\end{proof}
+
+This formulation gives a cutting-plane route to the intervention problem. It also makes clear that selecting the greatest payment vector is an additional policy choice. Local revision noise does not encode that choice.
+
+\section{Scope}
+
+The model uses all-or-nothing payment and complete bankruptcy loss. It provides an exact selection theory inside the Rogers--Veraart family at the zero-recovery endpoint. Partial recovery makes a distressed payment depend continuously on incoming payments and requires a different state space. Fire sales and cross-holdings can add further fixed points \cite{WW}. The result does not claim a universal selection for those models.
+
+Recent work shows that selecting a clearing state satisfying additional targets can be computationally difficult once bankruptcy costs are present \cite{Gao}. The tractability in Theorem~\ref{gibbs} comes from weighted reciprocity and local all-or-nothing revisions. Theorem~\ref{onlyif} identifies exactly where the Gibbs and minimum-cut representation stops applying.
+
+\begin{thebibliography}{9}
+\bibitem{Blume} L.~E. Blume, \emph{The statistical mechanics of strategic interaction}, Games Econom. Behav. \textbf{5} (1993), 387--424.
+\bibitem{Gao} S. Gao, \emph{Selecting clearing states: a complexity phase diagram for bankruptcy costs and credit derivatives}, SSRN 7196138 (2026).
+\bibitem{JP} M.~O. Jackson and A. Pernoud, \emph{Credit freezes, equilibrium multiplicity, and optimal bailouts in financial networks}, Rev. Financ. Stud. \textbf{37} (2024), 2017--2062.
+\bibitem{RV} L.~C.~G. Rogers and L.~A.~M. Veraart, \emph{Failure and rescue in an interbank network}, Management Sci. \textbf{59} (2013), 882--898.
+\bibitem{survey} Formal Applied Math, \emph{Open problems in mathematical finance}, earlier MathFinLib survey, D19, \url{https://github.com/formal-applied-math/mathfinlib/blob/main/docs/open-problems.md}.
+\bibitem{WW} S. Weber and K. Weske, \emph{The joint impact of bankruptcy costs, fire sales and cross-holdings on systemic risk in financial networks}, Probab. Uncertain. Quant. Risk \textbf{2} (2017), article 9.
+\end{thebibliography}
+\end{document}
+
